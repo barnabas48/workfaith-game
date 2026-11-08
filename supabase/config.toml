@@ -1,0 +1,10 @@
+# WORK & FAITH — konfigurasi Supabase CLI (https://supabase.com/docs/guides/local-development)
+project_id = "workfaith-game"
+
+[functions]
+# Verifikasi password moderator tanpa mengekspos password di frontend
+[functions.mod-login]
+verify_jwt = false
+
+[functions._shared]
+enabled = false
