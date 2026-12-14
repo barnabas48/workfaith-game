@@ -14,6 +14,7 @@ export type GamePhase =
   | "decision"
   | "lock"
   | "consequence"
+  | "event_revelation"
   | "wisdom"
   | "next_round";
 
@@ -84,6 +85,7 @@ export interface GameSession {
 
 /** Konfigurasi §19 — semuanya configurable, bukan keputusan final. */
 export interface SessionConfig {
+  event_revelation_enabled?: boolean;
   /** Nilai awal Capital, default 100 */
   initial_capital?: number;
   /** Nilai awal Trust/Integrity/Wisdom/Impact, default 50 */
@@ -186,6 +188,7 @@ export const PHASE_ORDER: GamePhase[] = [
   "decision",
   "lock",
   "consequence",
+  "event_revelation",
   "wisdom",
   "next_round",
 ];
@@ -196,6 +199,7 @@ export const PHASE_LABEL: Record<GamePhase, string> = {
   decision: "Decision",
   lock: "Lock Decision",
   consequence: "Consequence",
+  event_revelation: "Event Revelation",
   wisdom: "Biblical Wisdom",
   next_round: "Next Round",
 };
