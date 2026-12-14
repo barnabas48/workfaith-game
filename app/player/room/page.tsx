@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import EventRevelation from "@/components/EventRevelation";
 import { getSupabase } from "@/lib/supabase";
 import { formatRemaining, remainingMs, subscribeGameState } from "@/lib/realtime";
 import { PHASE_LABEL, type SessionStatus } from "@/lib/types";
@@ -271,6 +272,8 @@ function ConsequenceCard({ c, eliminated }: { c: NonNullable<PlayerState["conseq
 export default function PlayerRoomPage() {
   const router = useRouter();
   const [state, setState] = useState<PlayerState | null>(null);
+  const [eventToken, setEventToken] = useState<string|null>(null);
+  useEffect(()=>{setEventToken(localStorage.getItem("wf_player_token"));},[]);
   const [participants, setParticipants] = useState(0);
   const [remaining, setRemaining] = useState<string | null>(null);
   const [live, setLive] = useState<LiveCounts | null>(null);
@@ -501,7 +504,8 @@ export default function PlayerRoomPage() {
               </div>
             ))}
 
-          {session.status === "running" && round?.case && phase && (
+          {session.status === "running" && phase === "event_revelation" && <EventRevelation key={`${session.id}:${session.active_round_no}`} role="player" token={eventToken} sessionId={session.id} roundNo={session.active_round_no} roundCount={session.round_count} playerId={player.id} />}
+          {session.status === "running" && round?.case && phase && phase !== "event_revelation" && (
             <div className="space-y-4">
               <p className="text-center text-xs font-semibold uppercase tracking-widest text-slate-500">
                 {PHASE_LABEL[phase as keyof typeof PHASE_LABEL]} · Ronde {round.round_no}
