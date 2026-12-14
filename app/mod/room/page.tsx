@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import EventRevelation from "@/components/EventRevelation";
 import Link from "next/link";
 import { getSupabase } from "@/lib/supabase";
 import { remainingMs, subscribeGameState, formatRemaining, type GameStateSignal } from "@/lib/realtime";
@@ -186,6 +187,8 @@ export default function ModRoomPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [enableEvents, setEnableEvents] = useState(true);
+  const [appliedEventKey, setAppliedEventKey] = useState("");
   const [copied, setCopied] = useState(false);
   const [remaining, setRemaining] = useState<string | null>(null);
   const [liveCounts, setLiveCounts] = useState<ModLiveCounts | null>(null);
@@ -459,7 +462,7 @@ export default function ModRoomPage() {
     setCreating(true);
     try {
       const supabase = getSupabase();
-      const { data, error: err } = await supabase.rpc("mod_create_session", { p_token: token, p_config: null });
+      const { data, error: err } = await supabase.rpc("mod_create_session", { p_token: token, p_config: { event_revelation_enabled: enableEvents } });
       if (err || !data || (data as { error?: string }).error) {
         if ((data as { code?: string }).code === "bad_token") {
           localStorage.removeItem("wf_moderator_token");
@@ -549,6 +552,7 @@ export default function ModRoomPage() {
           {error && (
             <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
           )}
+          <label className="mt-6 flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={enableEvents} onChange={e=>setEnableEvents(e.target.checked)} /> Aktifkan Blessing &amp; Crisis (Event Revelation)</label>
           <button
             onClick={createSession}
             disabled={creating}
@@ -760,14 +764,14 @@ export default function ModRoomPage() {
               <>
                 <button
                   onClick={() => void callRpc("mod_back_phase", { p_token: token })}
-                  disabled={busy !== null || phaseIndex <= 0}
+                  disabled={busy !== null || phaseIndex <= 0 || phase === "event_revelation"}
                   className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
                 >
                   ← Mundur
                 </button>
                 <button
                   onClick={() => void callRpc("mod_advance_phase", { p_token: token })}
-                  disabled={busy !== null}
+                  disabled={busy !== null || (phase === "event_revelation" && appliedEventKey !== `${session.session_id}:${roundNo}`)}
                   className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-40"
                 >
                   Maju →
@@ -798,6 +802,8 @@ export default function ModRoomPage() {
             )}
           </div>
         </div>
+
+        {status === "running" && phase === "event_revelation" && <EventRevelation key={`${session.session_id}:${roundNo}`} role="moderator" token={token} sessionId={session.session_id} roundNo={roundNo} roundCount={roundCount} onApplied={()=>setAppliedEventKey(`${session.session_id}:${roundNo}`)} />}
 
         {/* Cerminan layar pemain — konten kasus sesuai fase aktif */}
         {status === "running" &&
